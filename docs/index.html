@@ -65,7 +65,7 @@
 <body>
 <nav><div class="in">
   <a class="home" href="#">Agreement ≠ Faithfulness</a>
-  <a href="#overview">Overview</a><a href="#framework">Framework</a><a href="#results">Results</a><a href="#analysis">Analysis</a><a href="#bibtex">BibTeX</a>
+  <a href="#overview">Overview</a><a href="#framework">Framework</a><a href="#results">Results</a><a href="#analysis">Analysis</a><a href="#future">Future work</a><a href="#bibtex">BibTeX</a>
 </div></nav>
 
 <div class="wrap">
@@ -93,7 +93,7 @@
   <p>Vision-language models can explain a chest X-ray answer in text, by naming the regions that support it, and visually, through attribution maps. Agreement between the two is tempting to read as a sign of trustworthiness, because it needs no ground truth. We test this causally on four open VLMs and 1,622 MS-CXR questions, developing every analysis on training and validation data and running the held-out test split once under a frozen protocol.</p>
   <div class="cards">
     <div class="card c-blue"><div class="num">67–86%</div><div class="lbl">of test questions where hiding the <b>named</b> regions removes more support than a same-size random box</div></div>
-    <div class="card c-orange"><div class="num">50–66%</div><div class="lbl">for the box favoured by <b>input × gradient</b>: the model's words beat its gradients</div></div>
+    <div class="card c-orange"><div class="num">50–66%</div><div class="lbl">for the box favoured by <b>input × gradient</b>: the model's words beat this attribution method</div></div>
     <div class="card c-violet"><div class="num">30–47%</div><div class="lbl">of cases where the two explanations <b>agree</b> but are not faithful</div></div>
     <div class="card c-aqua"><div class="num">0.42–0.55</div><div class="lbl">AUROC of low agreement for flagging wrong answers, vs. 0.57–0.78 for the model's own confidence</div></div>
   </div>
@@ -164,6 +164,17 @@
     <li><b>Same architecture, different training.</b> MedGemma-1.5 and MedGemma-1 are equally accurate, yet MedGemma-1.5's attribution agrees with its words about three times more strongly.</li>
     <li><b>Implication.</b> Do not use agreement between explanations as a proxy for faithfulness. Test each explanation causally with size-matched controls, and prefer the model's confidence as a label-free warning signal.</li>
   </ul>
+</section>
+
+<section id="future">
+  <h2>Future work</h2>
+  <p class="kicker">Where the conclusions should be tested next</p>
+  <ol class="steps">
+    <li><b>More attribution methods.</b> “Words beat gradients” is shown for input × gradient only. Integrated gradients and concept-level causal attribution (MedFocus) may narrow the gap.</li>
+    <li><b>More errors for RQ3.</b> The test split has only 12–21 wrong “yes” answers per model. Larger evaluation sets, more findings or other datasets would give the error-detection analysis more statistical power.</li>
+    <li><b>Realistic counterfactuals.</b> Gray patches take images off their natural distribution. Repeating RQ2 on a subset with RadEdit inpainting, as used by MedFocus, would strengthen the causal test.</li>
+    <li><b>Free-text rationales.</b> Extending the text explanation from a closed region list to free text, with a validated text-to-region extractor, would test the explanations clinicians actually read.</li>
+  </ol>
 </section>
 
 <section id="bibtex">
