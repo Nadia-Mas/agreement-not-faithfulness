@@ -91,11 +91,15 @@
   <h2>Overview</h2>
   <p class="lead">When a model's words and its heatmap point to the same place, can we trust the explanation?</p>
   <p>Vision-language models can explain a chest X-ray answer in text, by naming the regions that support it, and visually, through attribution maps. Agreement between the two is tempting to read as a sign of trustworthiness, because it needs no ground truth. We test this causally on four open VLMs and 1,622 MS-CXR questions, developing every analysis on training and validation data and running the held-out test split once under a frozen protocol.</p>
+  <figure style="max-width:660px;margin-left:auto;margin-right:auto">
+    <img src="static/images/fig0_triangle.png" alt="The explanation triangle: text explanation, visual explanation and causal evidence at the corners; RQ1 links text and visual, RQ2 links each to the causal evidence, RQ3 asks whether low agreement flags wrong answers">
+    <figcaption>The explanation triangle. RQ1 asks whether the two explanations agree; RQ2 tests each against the causal evidence found by occlusion; RQ3 asks whether low agreement flags wrong answers. Test-split results in italics.</figcaption>
+  </figure>
   <div class="cards">
     <div class="card c-blue"><div class="num">67–86%</div><div class="lbl">of test questions where hiding the <b>named</b> regions removes more support than a same-size random box</div></div>
     <div class="card c-orange"><div class="num">50–66%</div><div class="lbl">for the box favoured by <b>input × gradient</b>: the model's words beat this attribution method</div></div>
     <div class="card c-violet"><div class="num">30–47%</div><div class="lbl">of cases where the two explanations <b>agree</b> but are not faithful</div></div>
-    <div class="card c-aqua"><div class="num">0.42–0.55</div><div class="lbl">AUROC of low agreement for flagging wrong answers, vs. 0.57–0.78 for the model's own confidence</div></div>
+    <div class="card c-aqua"><div class="num">0.42–0.55</div><div class="lbl">AUROC of low agreement for flagging wrong answers, vs. 0.69–0.78 for the model's own confidence in three of four models</div></div>
   </div>
 </section>
 

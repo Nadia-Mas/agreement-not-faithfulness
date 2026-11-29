@@ -30,5 +30,5 @@ touch "$OUT/TEST_PROTOCOL_FROZEN"
 run_split test
 
 # 4. Figures (written to ./figures)
-$PY scripts/figures/make_fig1.py; $PY scripts/figures/make_figures.py
+$PY scripts/figures/make_fig_triangle.py; $PY scripts/figures/make_fig1.py; $PY scripts/figures/make_figures.py
 echo "done: results in $OUT, figures in ./figures"

@@ -23,7 +23,7 @@ Main findings (4 open VLMs, 1,622 MS-CXR questions, held-out test split):
 - Text and attribution agree above a matched baseline, but strongly only for MedGemma-1.5; **30–47%** of
   agreeing cases are not faithful.
 - Low agreement does **not** flag wrong answers (AUROC 0.42–0.55); the model's own confidence does better
-  (0.57–0.78).
+  for three of four models (0.69–0.78).
 
 ## Install
 
@@ -99,7 +99,7 @@ the train+val results, never recomputed on test.
 Compute: on one NVIDIA H200, about 1 GPU-hour per model for the test split and about 6 for train+val.
 
 **Figures.** `scripts/analysis/fig_data.py` collects per-question numbers (no identifiers) for both splits;
-`scripts/figures/make_figures.py` draws Figures 2–6. The overview (Figure 1) is drawn on a real test X-ray by
+`scripts/figures/make_figures.py` draws Figures 2–6. `make_fig_triangle.py` draws the concept figure (no data). The overview (Figure 1) is drawn on a real test X-ray by
 `make_fig1_real.py` (`make_fig1.py` is a cartoon version without patient data). Figures 1 and 7 show real
 X-rays: `make_fig7_examples.py` writes it to a private folder of your choice, so that you can check the data
 use agreement before publishing it.
