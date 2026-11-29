@@ -99,7 +99,8 @@ the train+val results, never recomputed on test.
 Compute: on one NVIDIA H200, about 1 GPU-hour per model for the test split and about 6 for train+val.
 
 **Figures.** `scripts/analysis/fig_data.py` collects per-question numbers (no identifiers) for both splits;
-`scripts/figures/make_figures.py` draws Figures 2–6 and `make_fig1.py` the overview. Figure 7 shows real
+`scripts/figures/make_figures.py` draws Figures 2–6. The overview (Figure 1) is drawn on a real test X-ray by
+`make_fig1_real.py` (`make_fig1.py` is a cartoon version without patient data). Figures 1 and 7 show real
 X-rays: `make_fig7_examples.py` writes it to a private folder of your choice, so that you can check the data
 use agreement before publishing it.
 
