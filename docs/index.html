@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agreement Is Not Faithfulness</title>
+<meta name="description" content="Testing whether the text and visual explanations of chest X-ray vision-language models agree, and whether agreement means they are faithful.">
+<style>
+  :root {
+    --bg: #ffffff; --bg-soft: #f7f7f5; --ink: #0b0b0b; --ink-2: #52514e; --muted: #8a8984; --line: #e4e3df;
+    --blue: #2a78d6; --orange: #eb6834; --aqua: #1baf7a; --yellow: #eda100; --violet: #6250d6;
+    --blue-t: #e8f1fc; --orange-t: #fdece5; --aqua-t: #e3f6ef; --violet-t: #ecebfb; --yellow-t: #fff6e0;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  a { color: var(--blue); text-decoration: none; } a:hover { text-decoration: underline; }
+  nav { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  nav .in { max-width: 1000px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 18px; align-items: center; overflow-x: auto; white-space: nowrap; }
+  nav .home { font-weight: 700; color: var(--ink); margin-right: auto; }
+  nav a { color: var(--ink-2); font-size: 14px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
+  header { text-align: center; padding: 48px 0 28px; }
+  .eyebrow { display: inline-block; font-size: 13px; letter-spacing: .04em; color: var(--ink-2); background: var(--bg-soft); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; }
+  h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.15; margin: 18px auto 14px; max-width: 860px; }
+  .authors { font-size: 18px; } .affil { color: var(--ink-2); font-size: 15px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; }
+  .btn:hover { text-decoration: none; background: #2b2b2b; }
+  .btn.off { background: var(--line); color: var(--muted); cursor: default; }
+  figure { margin: 24px 0; } figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  figcaption { color: var(--ink-2); font-size: 14px; margin-top: 8px; }
+  section { padding: 34px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 28px; margin: 0 0 4px; } .kicker { color: var(--ink-2); font-size: 17px; margin: 0 0 18px; }
+  h3 { font-size: 19px; margin: 26px 0 6px; }
+  .lead { font-size: 19px; font-weight: 600; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 20px 0; }
+  .card { border-radius: 12px; padding: 16px; border: 1px solid var(--line); }
+  .card .num { font-size: 30px; font-weight: 800; line-height: 1.1; }
+  .card .lbl { color: var(--ink-2); font-size: 14px; margin-top: 4px; }
+  .c-blue { background: var(--blue-t); } .c-blue .num { color: #1d5ea9; }
+  .c-orange { background: var(--orange-t); } .c-orange .num { color: #b8481c; }
+  .c-violet { background: var(--violet-t); } .c-violet .num { color: var(--violet); }
+  .c-aqua { background: var(--aqua-t); } .c-aqua .num { color: #127a55; }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 12px; }
+  ol.steps li { counter-increment: s; position: relative; padding: 12px 14px 12px 52px; background: var(--bg-soft); border-radius: 10px; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; font-size: 14px; display: grid; place-items: center; }
+  .rq { display: inline-block; font-weight: 700; font-size: 13px; padding: 1px 8px; border-radius: 6px; margin-right: 6px; }
+  .rq1 { background: var(--aqua-t); color: #127a55; } .rq2 { background: var(--violet-t); color: var(--violet); } .rq3 { background: var(--yellow-t); color: #8a5e00; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; margin: 18px 0; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
+  th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { background: var(--bg-soft); font-weight: 700; }
+  tr.grp td { background: #fbfbfa; font-weight: 700; text-align: left; color: var(--ink-2); font-size: 13px; }
+  td b { color: var(--ink); }
+  .note { color: var(--ink-2); font-size: 13px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 720px) { .two { grid-template-columns: 1fr; } }
+  pre { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+  .bib { position: relative; } .copy { position: absolute; top: 10px; right: 10px; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
+  footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--muted); font-size: 14px; text-align: center; }
+</style>
+</head>
+<body>
+<nav><div class="in">
+  <a class="home" href="#">Agreement ≠ Faithfulness</a>
+  <a href="#overview">Overview</a><a href="#framework">Framework</a><a href="#results">Results</a><a href="#analysis">Analysis</a><a href="#bibtex">BibTeX</a>
+</div></nav>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">Manuscript in preparation · 2026</span>
+  <h1>Agreement Is Not Faithfulness: Testing the Text and Visual Explanations of Chest X-ray VLMs</h1>
+  <div class="authors">Nadia Masoumi</div>
+  <div class="affil">University of Texas at San Antonio</div>
+  <div class="buttons">
+    <span class="btn off" title="The paper has not been released yet">Paper (coming soon)</span>
+    <a class="btn" href="https://github.com/Nadia-Mas/agreement-not-faithfulness">Code</a>
+    <a class="btn" href="https://github.com/Nadia-Mas/agreement-not-faithfulness/tree/main/protocol">Frozen protocol</a>
+    <a class="btn" href="#bibtex">BibTeX</a>
+  </div>
+  <figure>
+    <img src="static/images/fig1_overview.png" alt="Overview: a chest X-ray question, the model's named regions and its attribution map, and the three research questions">
+    <figcaption>Each answer comes with two explanations: the regions the model <em>names</em> and an attribution map. We measure their agreement (RQ1), test both causally by occlusion (RQ2), and ask whether low agreement flags wrong answers (RQ3).</figcaption>
+  </figure>
+</header>
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p class="lead">When a model's words and its heatmap point to the same place, can we trust the explanation?</p>
+  <p>Vision-language models can explain a chest X-ray answer in text, by naming the regions that support it, and visually, through attribution maps. Agreement between the two is tempting to read as a sign of trustworthiness, because it needs no ground truth. We test this causally on four open VLMs and 1,622 MS-CXR questions, developing every analysis on training and validation data and running the held-out test split once under a frozen protocol.</p>
+  <div class="cards">
+    <div class="card c-blue"><div class="num">67–86%</div><div class="lbl">of test questions where hiding the <b>named</b> regions removes more support than a same-size random box</div></div>
+    <div class="card c-orange"><div class="num">50–66%</div><div class="lbl">for the box favoured by <b>input × gradient</b>: the model's words beat its gradients</div></div>
+    <div class="card c-violet"><div class="num">30–47%</div><div class="lbl">of cases where the two explanations <b>agree</b> but are not faithful</div></div>
+    <div class="card c-aqua"><div class="num">0.42–0.55</div><div class="lbl">AUROC of low agreement for flagging wrong answers, vs. 0.57–0.78 for the model's own confidence</div></div>
+  </div>
+</section>
+
+<section id="framework">
+  <h2>Framework</h2>
+  <p class="kicker">Two explanations in the same image space, and one causal test for both</p>
+  <ol class="steps">
+    <li><b>Questions with checkable answers.</b> One question per (image, finding) from MS-CXR: 1,131 with answer “yes” and 491 report-derived negatives with answer “no”, in patient-disjoint splits.</li>
+    <li><b>Text explanation as regions.</b> The model answers in JSON and lists its evidence from the 36 Chest ImaGenome region names. Every name has a box on that image, so the explanation becomes an image region without any free-text parsing.</li>
+    <li><b>Visual explanation that passes sanity checks.</b> Attention rollout ignores the question and survives weight randomization, so it is rejected. Input × gradient passes both checks and is used throughout.</li>
+    <li><b>Causal test with matched controls.</b> The named regions are replaced with gray, and the support removed for the answer is compared with three same-size random rectangles, other anatomy of similar size, and the best attribution box. A question is <i>faithful</i> if the named regions beat all three random rectangles.</li>
+    <li><b>Frozen protocol.</b> Thresholds and code hashes were fixed on train+val; the test split was run once.</li>
+  </ol>
+</section>
+
+<section id="results">
+  <h2>Results</h2>
+  <p class="kicker">Held-out test split, single run under the frozen protocol</p>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>MedGemma-1.5</th><th>MedGemma-1</th><th>Qwen3-VL-8B</th><th>NEXUS</th></tr></thead>
+    <tbody>
+      <tr><td>Balanced accuracy</td><td>0.78</td><td>0.77</td><td>0.64</td><td>0.62</td></tr>
+      <tr class="grp"><td colspan="5"><span class="rq rq1">RQ1</span>Agreement beyond the other-question baseline (points)</td></tr>
+      <tr><td>Share of attribution in named regions − baseline</td><td><b>+11.3</b></td><td>+3.9</td><td>+3.3</td><td>+2.7</td></tr>
+      <tr class="grp"><td colspan="5"><span class="rq rq2">RQ2</span>Is the evidence causal?</td></tr>
+      <tr><td>Named regions beat a random box</td><td><b>86%</b></td><td><b>86%</b></td><td>72%</td><td>67%</td></tr>
+      <tr><td>Named regions beat other anatomy</td><td>88%</td><td><b>93%</b></td><td>78%</td><td>68%</td></tr>
+      <tr><td>Attribution box beats a random box</td><td>65%</td><td>50%</td><td>53%</td><td>66%</td></tr>
+      <tr><td>Faithful rate, high − low agreement (points)</td><td>−1.8</td><td>−7.0</td><td><b>+27.4</b></td><td>+13.9</td></tr>
+      <tr><td>High agreement but not faithful</td><td>30%</td><td>36%</td><td>35%</td><td>47%</td></tr>
+      <tr class="grp"><td colspan="5"><span class="rq rq3">RQ3</span>Detecting wrong “yes” answers (AUROC)</td></tr>
+      <tr><td>Low agreement</td><td>0.42</td><td>0.43</td><td>0.55</td><td>0.45</td></tr>
+      <tr><td>Low confidence</td><td><b>0.78</b></td><td><b>0.74</b></td><td><b>0.69</b></td><td>0.57</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">95% patient-cluster bootstrap intervals are given in the paper. Bold marks the strongest effects.</p>
+
+  <h3>Choosing an attribution method that depends on the model</h3>
+  <div class="two">
+    <figure><img src="static/images/fig2_sanity.png" alt="Sanity-check scatter: only input times gradient changes with both the question and the model weights"></figure>
+    <p>A trustworthy map should change when the question changes and disappear when the model's weights are randomized. Attention rollout gives the same map whatever the question (rank correlation 1.00) and barely changes with random weights. Input × gradient passes both checks for every model.</p>
+  </div>
+
+  <h3><span class="rq rq1">RQ1</span>The two explanations agree, but mostly weakly</h3>
+  <figure><img src="static/images/fig3_rq1.png" alt="Share of attribution inside the named regions versus a shifted-question baseline and chance">
+    <figcaption>Agreement beats the other-question baseline for every model but is large only for MedGemma-1.5 (+11.3 points). The baseline matters: some models look at the same central lung area whatever the question.</figcaption></figure>
+
+  <h3><span class="rq rq2">RQ2</span>Named regions drive the answer; attribution boxes much less</h3>
+  <figure><img src="static/images/fig4_rq2_occlusion.png" alt="Support removed by occluding named regions, attribution box, other anatomy and random boxes">
+    <figcaption>Hiding the named regions (blue) removes more support for the answer than other anatomy or a random box of the same size, for every model. The attribution box (orange) is at chance for two models.</figcaption></figure>
+  <figure><img src="static/images/fig5_agreement_vs_faithfulness.png" alt="Faithful rate by agreement quintile">
+    <figcaption>If agreement signalled faithfulness, the faithful rate would rise with agreement. Only Qwen3-VL shows a consistent rise on both splits.</figcaption></figure>
+
+  <h3><span class="rq rq3">RQ3</span>Low agreement does not flag wrong answers</h3>
+  <figure><img src="static/images/fig6_rq3_roc.png" alt="ROC curves for detecting wrong yes answers">
+    <figcaption>Low agreement performs at chance; the model's own confidence is a better warning signal for three of the four models.</figcaption></figure>
+</section>
+
+<section id="analysis">
+  <h2>Analysis</h2>
+  <p class="kicker">What holds, and what it means</p>
+  <ul>
+    <li><b>Replication.</b> Every main effect seen on train+val replicates on the held-out test split, except the agreement–faithfulness link for MedGemma-1.5.</li>
+    <li><b>Specific anatomy.</b> Named regions beat other anatomy of the same size by even more than they beat random boxes, so the effect is about <i>this</i> anatomy, not anatomy in general.</li>
+    <li><b>Same architecture, different training.</b> MedGemma-1.5 and MedGemma-1 are equally accurate, yet MedGemma-1.5's attribution agrees with its words about three times more strongly.</li>
+    <li><b>Implication.</b> Do not use agreement between explanations as a proxy for faithfulness. Test each explanation causally with size-matched controls, and prefer the model's confidence as a label-free warning signal.</li>
+  </ul>
+</section>
+
+<section id="bibtex">
+  <h2>BibTeX</h2>
+  <div class="bib"><button class="copy" type="button" onclick="copyBib(this)">Copy</button>
+<pre id="bibtext">@misc{masoumi2026agreement,
+  title  = {Agreement Is Not Faithfulness: Testing the Text and Visual Explanations of Chest X-ray VLMs},
+  author = {Masoumi, Nadia},
+  year   = {2026},
+  note   = {Manuscript in preparation}
+}</pre></div>
+</section>
+</div>
+
+<footer>Code and frozen protocol: <a href="https://github.com/Nadia-Mas/agreement-not-faithfulness">github.com/Nadia-Mas/agreement-not-faithfulness</a>. No patient data are hosted on this page.</footer>
+
+<script>
+function copyBib(b) {
+  var t = document.getElementById('bibtext').textContent;
+  try { navigator.clipboard.writeText(t).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); }); }
+  catch (e) { b.textContent = 'Select and copy'; }
+}
+</script>
+</body>
+</html>

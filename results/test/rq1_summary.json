@@ -1,0 +1,170 @@
+{
+ "medgemma": {
+  "n": 141,
+  "by_group": {
+   "positive": 127,
+   "report_negative": 14
+  },
+  "share_mean_CI": [
+   0.28,
+   0.25,
+   0.314
+  ],
+  "chance_area_mean": 0.141,
+  "null_share_mean_CI": [
+   0.167,
+   0.141,
+   0.196
+  ],
+  "share_minus_null_CI": [
+   0.113,
+   0.079,
+   0.147
+  ],
+  "enrich_median": 1.799,
+  "frac_enrich_gt1": 0.78,
+  "hit_rate_CI": [
+   0.44,
+   0.362,
+   0.521
+  ],
+  "null_hit_rate_CI": [
+   0.128,
+   0.075,
+   0.192
+  ],
+  "tok_share_mean": 0.266,
+  "tok_area_mean": 0.141,
+  "nondev_share_minus_null": [
+   0.113,
+   0.079,
+   0.147
+  ]
+ },
+ "nexus": {
+  "n": 96,
+  "by_group": {
+   "report_negative": 15,
+   "positive": 81
+  },
+  "share_mean_CI": [
+   0.234,
+   0.207,
+   0.265
+  ],
+  "chance_area_mean": 0.158,
+  "null_share_mean_CI": [
+   0.207,
+   0.182,
+   0.233
+  ],
+  "share_minus_null_CI": [
+   0.027,
+   0.005,
+   0.049
+  ],
+  "enrich_median": 1.52,
+  "frac_enrich_gt1": 0.792,
+  "hit_rate_CI": [
+   0.333,
+   0.247,
+   0.425
+  ],
+  "null_hit_rate_CI": [
+   0.26,
+   0.183,
+   0.337
+  ],
+  "tok_share_mean": 0.218,
+  "tok_area_mean": 0.158,
+  "nondev_share_minus_null": [
+   0.027,
+   0.005,
+   0.049
+  ]
+ },
+ "qwen3vl8b": {
+  "n": 127,
+  "by_group": {
+   "report_negative": 21,
+   "positive": 106
+  },
+  "share_mean_CI": [
+   0.208,
+   0.185,
+   0.23
+  ],
+  "chance_area_mean": 0.134,
+  "null_share_mean_CI": [
+   0.175,
+   0.153,
+   0.198
+  ],
+  "share_minus_null_CI": [
+   0.033,
+   0.009,
+   0.056
+  ],
+  "enrich_median": 1.52,
+  "frac_enrich_gt1": 0.748,
+  "hit_rate_CI": [
+   0.283,
+   0.197,
+   0.361
+  ],
+  "null_hit_rate_CI": [
+   0.181,
+   0.118,
+   0.246
+  ],
+  "tok_share_mean": 0.206,
+  "tok_area_mean": 0.134,
+  "nondev_share_minus_null": [
+   0.033,
+   0.009,
+   0.056
+  ]
+ },
+ "medgemma4b": {
+  "n": 153,
+  "by_group": {
+   "positive": 137,
+   "report_negative": 16
+  },
+  "share_mean_CI": [
+   0.216,
+   0.193,
+   0.242
+  ],
+  "chance_area_mean": 0.188,
+  "null_share_mean_CI": [
+   0.177,
+   0.151,
+   0.205
+  ],
+  "share_minus_null_CI": [
+   0.039,
+   0.005,
+   0.07
+  ],
+  "enrich_median": 1.015,
+  "frac_enrich_gt1": 0.523,
+  "hit_rate_CI": [
+   0.275,
+   0.207,
+   0.349
+  ],
+  "null_hit_rate_CI": [
+   0.17,
+   0.114,
+   0.233
+  ],
+  "tok_share_mean": 0.213,
+  "tok_area_mean": 0.188,
+  "nondev_share_minus_null": [
+   0.039,
+   0.005,
+   0.07
+  ]
+ }
+}

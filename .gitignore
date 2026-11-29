@@ -1,0 +1,11 @@
+# Never commit restricted data or per-question outputs (PhysioNet data use agreement)
+*.jpg
+*.jpeg
+*.dcm
+*.npz
+records/
+data/
+private*/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

@@ -1,0 +1,454 @@
+{
+ "medgemma": {
+  "n": 141,
+  "agreement_threshold_trainval_median": 0.2727,
+  "median_effect": {
+   "text": 4.844,
+   "rect": 0.229,
+   "anat": 0.106,
+   "attr_rect": 1.608
+  },
+  "text_minus_rect": [
+   4.798,
+   3.876,
+   5.779
+  ],
+  "text_beats_rect": [
+   0.858,
+   0.793,
+   0.915
+  ],
+  "text_minus_anat": [
+   5.848,
+   4.752,
+   7.002
+  ],
+  "text_beats_anat": [
+   0.881,
+   0.824,
+   0.931
+  ],
+  "attrR_minus_rect": [
+   2.753,
+   1.896,
+   3.704
+  ],
+  "attrR_beats_rect": [
+   0.645,
+   0.567,
+   0.727
+  ],
+  "text_minus_attrR": [
+   2.045,
+   1.094,
+   3.005
+  ],
+  "faithful_rate": [
+   0.709,
+   0.627,
+   0.787
+  ],
+  "faithful_if_agree": [
+   0.7,
+   0.587,
+   0.805
+  ],
+  "faithful_if_disagree": [
+   0.718,
+   0.611,
+   0.819
+  ],
+  "agree_minus_disagree": [
+   -0.018,
+   -0.152,
+   0.121
+  ],
+  "agree_but_not_faithful": [
+   0.3,
+   0.195,
+   0.413
+  ],
+  "spearman_share_vs_text_gain": [
+   0.241,
+   0.064,
+   0.406
+  ],
+  "nondev_text_minus_rect": [
+   4.798,
+   3.876,
+   5.779
+  ],
+  "rq3": {
+   "n_yes": 138,
+   "n_wrong": 12,
+   "auroc_low_agreement": [
+    0.425,
+    0.28,
+    0.557
+   ],
+   "auroc_low_text_effect": [
+    0.483,
+    0.354,
+    0.615
+   ],
+   "auroc_low_confidence": [
+    0.776,
+    0.642,
+    0.889
+   ],
+   "auroc_low_agreement_low_conf_half": [
+    0.502,
+    0.299,
+    0.694
+   ],
+   "auroc_low_agreement_high_conf_half": [
+    0.404,
+    0.146,
+    0.754
+   ],
+   "wrong_in_half": [
+    9,
+    3
+   ]
+  }
+ },
+ "nexus": {
+  "n": 96,
+  "agreement_threshold_trainval_median": 0.2279,
+  "median_effect": {
+   "text": 1.682,
+   "rect": 0.865,
+   "anat": 0.581,
+   "attr_rect": 1.608
+  },
+  "text_minus_rect": [
+   0.65,
+   0.338,
+   0.961
+  ],
+  "text_beats_rect": [
+   0.667,
+   0.571,
+   0.757
+  ],
+  "text_minus_anat": [
+   1.048,
+   0.723,
+   1.399
+  ],
+  "text_beats_anat": [
+   0.678,
+   0.577,
+   0.788
+  ],
+  "attrR_minus_rect": [
+   0.734,
+   0.429,
+   1.031
+  ],
+  "attrR_beats_rect": [
+   0.656,
+   0.561,
+   0.742
+  ],
+  "text_minus_attrR": [
+   -0.084,
+   -0.51,
+   0.326
+  ],
+  "faithful_rate": [
+   0.458,
+   0.36,
+   0.559
+  ],
+  "faithful_if_agree": [
+   0.535,
+   0.391,
+   0.698
+  ],
+  "faithful_if_disagree": [
+   0.396,
+   0.265,
+   0.529
+  ],
+  "agree_minus_disagree": [
+   0.139,
+   -0.046,
+   0.339
+  ],
+  "agree_but_not_faithful": [
+   0.465,
+   0.302,
+   0.609
+  ],
+  "spearman_share_vs_text_gain": [
+   0.199,
+   -0.005,
+   0.405
+  ],
+  "nondev_text_minus_rect": [
+   0.65,
+   0.338,
+   0.961
+  ],
+  "rq3": {
+   "n_yes": 96,
+   "n_wrong": 15,
+   "auroc_low_agreement": [
+    0.453,
+    0.286,
+    0.623
+   ],
+   "auroc_low_text_effect": [
+    0.426,
+    0.283,
+    0.577
+   ],
+   "auroc_low_confidence": [
+    0.567,
+    0.354,
+    0.77
+   ],
+   "auroc_low_agreement_low_conf_half": [
+    0.441,
+    0.231,
+    0.694
+   ],
+   "auroc_low_agreement_high_conf_half": [
+    0.467,
+    0.16,
+    0.762
+   ],
+   "wrong_in_half": [
+    8,
+    7
+   ]
+  }
+ },
+ "qwen3vl8b": {
+  "n": 127,
+  "agreement_threshold_trainval_median": 0.1841,
+  "median_effect": {
+   "text": 4.214,
+   "rect": 1.603,
+   "anat": 1.222,
+   "attr_rect": 2.894
+  },
+  "text_minus_rect": [
+   2.344,
+   1.701,
+   2.959
+  ],
+  "text_beats_rect": [
+   0.717,
+   0.63,
+   0.798
+  ],
+  "text_minus_anat": [
+   3.337,
+   2.554,
+   4.115
+  ],
+  "text_beats_anat": [
+   0.784,
+   0.704,
+   0.856
+  ],
+  "attrR_minus_rect": [
+   0.803,
+   0.049,
+   1.496
+  ],
+  "attrR_beats_rect": [
+   0.528,
+   0.438,
+   0.614
+  ],
+  "text_minus_attrR": [
+   1.541,
+   0.873,
+   2.239
+  ],
+  "faithful_rate": [
+   0.52,
+   0.434,
+   0.602
+  ],
+  "faithful_if_agree": [
+   0.652,
+   0.548,
+   0.755
+  ],
+  "faithful_if_disagree": [
+   0.377,
+   0.245,
+   0.5
+  ],
+  "agree_minus_disagree": [
+   0.274,
+   0.106,
+   0.452
+  ],
+  "agree_but_not_faithful": [
+   0.348,
+   0.245,
+   0.452
+  ],
+  "spearman_share_vs_text_gain": [
+   0.431,
+   0.277,
+   0.57
+  ],
+  "nondev_text_minus_rect": [
+   2.344,
+   1.701,
+   2.959
+  ],
+  "rq3": {
+   "n_yes": 126,
+   "n_wrong": 21,
+   "auroc_low_agreement": [
+    0.548,
+    0.429,
+    0.66
+   ],
+   "auroc_low_text_effect": [
+    0.483,
+    0.345,
+    0.612
+   ],
+   "auroc_low_confidence": [
+    0.693,
+    0.545,
+    0.827
+   ],
+   "auroc_low_agreement_low_conf_half": [
+    0.494,
+    0.334,
+    0.655
+   ],
+   "auroc_low_agreement_high_conf_half": [
+    0.566,
+    0.339,
+    0.769
+   ],
+   "wrong_in_half": [
+    14,
+    7
+   ]
+  }
+ },
+ "medgemma4b": {
+  "n": 153,
+  "agreement_threshold_trainval_median": 0.1806,
+  "median_effect": {
+   "text": 10.011,
+   "rect": 0.522,
+   "anat": 0.207,
+   "attr_rect": 0.657
+  },
+  "text_minus_rect": [
+   8.669,
+   6.962,
+   10.268
+  ],
+  "text_beats_rect": [
+   0.863,
+   0.804,
+   0.914
+  ],
+  "text_minus_anat": [
+   10.537,
+   8.744,
+   12.332
+  ],
+  "text_beats_anat": [
+   0.925,
+   0.878,
+   0.965
+  ],
+  "attrR_minus_rect": [
+   1.32,
+   -0.177,
+   2.797
+  ],
+  "attrR_beats_rect": [
+   0.503,
+   0.426,
+   0.583
+  ],
+  "text_minus_attrR": [
+   7.35,
+   5.527,
+   9.118
+  ],
+  "faithful_rate": [
+   0.68,
+   0.607,
+   0.75
+  ],
+  "faithful_if_agree": [
+   0.645,
+   0.529,
+   0.759
+  ],
+  "faithful_if_disagree": [
+   0.714,
+   0.611,
+   0.805
+  ],
+  "agree_minus_disagree": [
+   -0.07,
+   -0.224,
+   0.078
+  ],
+  "agree_but_not_faithful": [
+   0.355,
+   0.241,
+   0.471
+  ],
+  "spearman_share_vs_text_gain": [
+   0.166,
+   -0.002,
+   0.33
+  ],
+  "nondev_text_minus_rect": [
+   8.669,
+   6.962,
+   10.268
+  ],
+  "rq3": {
+   "n_yes": 153,
+   "n_wrong": 16,
+   "auroc_low_agreement": [
+    0.43,
+    0.306,
+    0.567
+   ],
+   "auroc_low_text_effect": [
+    0.384,
+    0.226,
+    0.535
+   ],
+   "auroc_low_confidence": [
+    0.741,
+    0.599,
+    0.853
+   ],
+   "auroc_low_agreement_low_conf_half": [
+    0.512,
+    0.362,
+    0.66
+   ],
+   "auroc_low_agreement_high_conf_half": [
+    0.36,
+    0.051,
+    0.75
+   ],
+   "wrong_in_half": [
+    13,
+    3
+   ]
+  }
+ }
+}
