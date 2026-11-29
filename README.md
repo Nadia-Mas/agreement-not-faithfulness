@@ -137,7 +137,7 @@ shared; without it `build_questions.py` marks no patient as development, which a
 ```bibtex
 @misc{masoumi2026agreement,
   title  = {Agreement Is Not Faithfulness: Testing the Text and Visual Explanations of Chest X-ray VLMs},
-  author = {Masoumi, Nadia},
+  author = {Masoumi, Nadia and Desai, Kevin},
   year   = {2026},
   note   = {Manuscript in preparation}
 }
