@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Figure 1 with a REAL test X-ray (same layout as make_fig1.py, whose cartoon chests are replaced).
+"""Overview figure with a REAL test X-ray: input -> VLM -> text and visual explanations -> RQ1-RQ3.
 TO BE RUN AND INSPECTED BY THE AUTHOR, not by the assistant: it opens a MIMIC-CXR image.
 
 The chosen question supplies every panel: the model's real answer and named regions (b1), its real
@@ -9,7 +9,7 @@ RQ3 shows the model's real ROC curves on the split (RQ3 is a statistic over ques
 
   FV_SPLIT=test python make_fig1_real.py --out /path/to/private_folder            # default key = Fig. 7 row (a)
   FV_SPLIT=test python make_fig1_real.py --key <KEY> --out /path/to/private_folder
-  --blank : layout check with flat grey pixels instead of the X-ray"""
+  --blank : layout check with no per-case content (grey pixels, placeholder regions, boxes, map, numbers)"""
 import sys, json, csv, hashlib, argparse
 from pathlib import Path
 import numpy as np
@@ -19,6 +19,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import matplotlib.colors
+import textwrap
 from matplotlib.patches import FancyBboxPatch, Rectangle, FancyArrowPatch
 
 ap = argparse.ArgumentParser()
@@ -76,78 +77,134 @@ def roc(score, wrong):
 fd = np.load(C.O/'fig_data'/f'{C.SPLIT}.npz'); yes = fd[f'{name}__yes'].astype(bool); wrong = ~fd[f'{name}__pos'].astype(bool)[yes]
 roc_agree = roc(-fd[f'{name}__share'][yes], wrong); roc_conf = roc(-np.abs(fd[f'{name}__s'][yes]), wrong)
 vals = [o['text'][0], c['attrR'][0], float(np.median(c['rect'])), float(np.median(c['anat'])) if c['anat'] else 0.0]
+if a.blank:   # layout check: no per-case content at all (placeholder regions, boxes, map and numbers)
+    regs = ['placeholder region A', 'placeholder region B']; p = {'answer': 'yes'}
+    named = [(0.55, 0.35, 0.85, 0.65), (0.6, 0.65, 0.9, 0.8)]; rand_norm = (0.1, 0.2, 0.35, 0.45)
+    mk = np.zeros((H, W), bool); mk[int(.35 * H):int(.65 * H), int(.55 * W):int(.85 * W)] = True
+    img_named = img.copy(); img_rand = img.copy()
+    yy, xx = np.mgrid[0:H, 0:W]; sup = np.exp(-(((xx / W - .7) ** 2 + (yy / H - .5) ** 2) / .01))
+    share, area, vals = 0.5, 0.1, [1.0, 0.6, 0.2, 0.1]
+    q = dict(q, finding='Pleural Effusion', region_order=['placeholder region name number one', 'placeholder region B', 'placeholder region C'])
+    regs = ['placeholder region name number one', 'placeholder region B', 'placeholder region C', 'D']
+    p = {'answer': 'yes', 'explanation': 'Placeholder explanation sentence that is about as long as a real one could be.'}
 
-# ---------------------------------------------------------------- canvas (same as make_fig1.py)
-fig = plt.figure(figsize=(7.4, 3.3)); ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 100); ax.set_ylim(0, 45); ax.axis('off')
-UX, UY = 7.4 / 100, 3.3 / 45                                   # inches per data unit
+# ---------------------------------------------------------------- canvas: pipeline on top, RQs below
+FW, FH = 7.2, 5.0
+fig = plt.figure(figsize=(FW, FH)); ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 100); ax.set_ylim(0, 100 * FH / FW); ax.axis('off')
+UX = UY = FW / 100                                             # inches per data unit (square units)
 
-def card(x, y, w, h, fc, ec, title=None, tc=INK):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle='round,pad=0.25,rounding_size=1.2', fc=fc, ec=ec, lw=1.2))
-    if title: ax.text(x + 0.8, y + h - 1.0, title, fontsize=8.2, fontweight='bold', color=tc, va='top')
+def card(x, y, w, h, fc, ec, title=None, tc=INK, fs=7.8):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle='round,pad=0,rounding_size=1.4', fc=fc, ec=ec, lw=1.1))
+    if title: ax.text(x + 1.0, y + h - 1.1, title, fontsize=fs, fontweight='bold', color=tc, va='top')
 
-def xray(cx, cy, s, im=None, boxes=(), heat=False, dashed=(), rand=None):
-    """Real X-ray centred at (cx, cy), 14*s units tall (the cartoon chest's height)."""
-    h = 14 * s; w = h * (W / H) * UY / UX; l, b = cx - w / 2, cy - h / 2; t = b + h
+def xray(cx, cy, hh, im=None, boxes=(), heat=False, dashed=(), rand=None):
+    """Real X-ray centred at (cx, cy), hh data units tall."""
+    h = hh; w = h * (W / H); l, b = cx - w / 2, cy - h / 2; t = b + h
     ax.imshow(img if im is None else im, cmap='gray', vmin=0, vmax=255, extent=(l, l + w, b, t), aspect='auto', zorder=2)
     if heat and sup.max() > 0:
         rgba = np.zeros(sup.shape + (4,)); rgba[..., :3] = matplotlib.colors.to_rgb(ORANGE); rgba[..., 3] = 0.85 * sup / sup.max()
         ax.imshow(rgba, extent=(l, l + w, b, t), aspect='auto', interpolation='nearest', zorder=3)
     def box(nb, **kw):
         x0, y0, x1, y1 = nb; ax.add_patch(Rectangle((l + x0 * w, t - y1 * h), (x1 - x0) * w, (y1 - y0) * h, fill=False, zorder=4, **kw))
-    for nb in boxes: box(nb, ec=BLUE, lw=1.3)
-    for nb in dashed: box(nb, ec=BLUE, lw=0.9, ls='--')
-    if rand is not None: box(rand, ec=VIOLET, lw=1.3)
-    ax.add_patch(Rectangle((l, b), w, h, fill=False, ec='#3b3a37', lw=0.6, zorder=5))
+    for nb in boxes: box(nb, ec=BLUE, lw=1.1)
+    for nb in dashed: box(nb, ec=BLUE, lw=0.8, ls='--')
+    if rand is not None: box(rand, ec=VIOLET, lw=1.1)
+    ax.add_patch(Rectangle((l, b), w, h, fill=False, ec='#3b3a37', lw=0.5, zorder=5))
+    return l, l + w
 
-def arrow(x0, y0, x1, y1, col=MUTED):
-    ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle='-|>', mutation_scale=9, color=col, lw=1.3))
+def arrow(x0, y0, x1, y1, col=MUTED, lw=1.2):
+    ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle='-|>', mutation_scale=8, color=col, lw=lw, zorder=6))
 
-# ---- (a) input
-card(0.8, 7, 17.5, 36, GREY_T, '#d3d2cc', '(a) Question')
-xray(9.5, 27, 1.0)
-ax.text(9.5, 16.0, f'"Is {q["finding"]}\npresent?"', ha='center', fontsize=7.8, color=INK, style='italic')
-ax.text(9.5, 11.5, 'Answer + region list\nfrom 36 anatomy names', ha='center', fontsize=7, color=INK2)
-arrow(18.6, 31, 22.0, 33.5); arrow(18.6, 22, 22.0, 17.5)
+def clip(t, n): return t if len(t) <= n else t[:n - 1] + '…'
+MONO = dict(family='monospace', color=INK, va='top')
+TOP = 100 * FH / FW - 1.0                                       # top edge of the cards (≈68.4)
 
-# ---- (b) two explanations
-card(22.3, 24.5, 30, 18.5, BLUE_T, BLUE, '(b1) Text: named regions', tc=BLUE)
-shown = regs[:3]; lines = [f'  "{r}"' for r in shown]
-js = '{"answer": "' + str(p.get('answer')) + '",\n "regions": [\n' + ',\n'.join(lines) + (',\n  ...' if len(regs) > 3 else '') + ']}'
-ax.text(23.3, 38.4, js, fontsize=6.0, family='monospace', color=INK, va='top')
-xray(48.3, 31.6, 0.60, boxes=named)
-ax.text(23.3, 26.0, 'names → Chest ImaGenome boxes', fontsize=6.8, color=INK2)
-card(22.3, 7, 30, 15.5, ORANGE_T, ORANGE, '(b2) Visual: attribution map', tc=ORANGE)
-xray(47.0, 14.0, 0.58, heat=True)
-ax.text(23.3, 18.2, r'input $\times$ gradient of', fontsize=7.2, color=INK)
-ax.text(23.3, 15.3, r'$s=\log P(\mathrm{yes})-\log P(\mathrm{no})$', fontsize=7.2, color=INK)
-ax.text(23.3, 11.6, '(rollout rejected:\nfails sanity checks)', fontsize=6.6, color=INK2)
-ax.plot([53.0, 54.4, 54.4, 53.0], [33.5, 33.5, 15.0, 15.0], color=MUTED, lw=1.3)
-for yy in (37.0, 22.7, 7.5): arrow(54.4, 24.2 if yy != 22.7 else 22.7, 56.2, yy)
-ax.plot([54.4, 54.4], [24.2, 22.7], color=MUTED, lw=1.3)
+# ---- (a) input: image + the exact prompt (v4)
+card(0.6, 36.0, 33.4, TOP - 36.0, GREY_T, '#c9c8c2', '(a) Input: image + prompt')
+xray(7.6, 57.4, 12.4)
+ax.text(15.2, 62.6, '\n'.join(textwrap.wrap(f'Is {q["finding"]} present in this chest X-ray?', 22)), fontsize=7.0,
+        color=INK, style='italic', fontweight='bold', va='top')
+ax.text(15.2, 53.2, 'one question per\n(image, finding)', fontsize=6.0, color=INK2, va='top')
+ro = q['region_order']
+prompt = ('Return one JSON object with keys:\n'
+          '"answer": "yes", "no" or "uncertain";\n'
+          '"regions": a list of region names;\n'
+          '"explanation": one short sentence.\n'
+          'Select each listed region where you see\n'
+          'evidence; use only the names below.\n'
+          'Available regions:\n' + '\n'.join('- ' + clip(r, 34) for r in ro[:2]) + '\n- … (36 Chest ImaGenome names)\n'
+          '- cannot_localize\n'
+          'prefill: {"answer": "')
+ax.add_patch(FancyBboxPatch((1.6, 36.9), 31.4, 12.7, boxstyle='round,pad=0,rounding_size=0.8', fc='white', ec='#d3d2cc', lw=0.6))
+ax.text(2.3, 49.0, prompt, fontsize=4.55, linespacing=1.12, **MONO)
+arrow(34.2, 52.0, 36.4, 52.0)
 
-# ---- (c) research questions
-card(56.5, 31.5, 42.7, 11.5, AQUA_T, AQUA, 'RQ1  Do the two explanations agree?', tc='#127a55')
-xray(64.0, 36.4, 0.40, heat=True, boxes=named)
-ax.text(68.5, 39.2, 'share of attribution inside the named\nregions vs. chance and vs. another\nquestion\'s map', fontsize=6.6, color=INK, va='top')
-ax.text(68.5, 33.6, f'this X-ray: {100 * share:.0f}% of the attribution lies in\nnamed regions covering {100 * area:.0f}% of the image', fontsize=6.3, color='#127a55', va='center')
-card(56.5, 16.0, 42.7, 13.5, VIOLET_T, VIOLET, 'RQ2  Is the evidence causal (occlusion)?', tc=VIOLET)
-xray(62.5, 21.4, 0.36, im=img_named, dashed=named); ax.text(62.5, 17.0, 'named', ha='center', fontsize=6.4, color=INK2)
-xray(70.0, 21.4, 0.36, im=img_rand, rand=rand_norm); ax.text(70.0, 17.0, 'random box', ha='center', fontsize=6.4, color=INK2)
+# ---- (b) the VLM under test
+card(36.6, 36.0, 11.4, TOP - 36.0, '#f7f7f5', '#3b3a37', '(b) VLM')
+for i, (mname, size) in enumerate((('MedGemma-1.5', '4B'), ('MedGemma-1', '4B'), ('Qwen3-VL', '8B'), ('NEXUS', '7B'))):
+    yc = 60.4 - i * 5.6
+    ax.add_patch(FancyBboxPatch((37.4, yc - 2.3), 9.8, 4.6, boxstyle='round,pad=0,rounding_size=0.8', fc='white', ec='#bdbcb6', lw=0.6))
+    ax.text(42.3, yc + 0.8, mname, ha='center', va='center', fontsize=5.9, color=INK, fontweight='bold')
+    ax.text(42.3, yc - 1.3, size, ha='center', va='center', fontsize=5.5, color=INK2)
+ax.text(42.3, 38.2, 'greedy, float32', ha='center', va='center', fontsize=5.4, color=INK2)
+arrow(48.2, 58.0, 50.4, 58.0); arrow(48.2, 43.0, 50.4, 43.0)
+
+# ---- (c1) text explanation -> image space
+c1y = 52.6
+card(50.6, c1y, 48.8, TOP - c1y, BLUE_T, BLUE, '(c1) Text: answer + named regions', tc=BLUE)
+shown = regs[:3]
+js = ('{"answer": "' + str(p.get('answer')) + '",\n "regions": [' + ',\n             '.join(f'"{clip(r, 26)}"' for r in shown)
+      + (', …' if len(regs) > 3 else '') + '],\n "explanation":\n  "' + '\n   '.join(textwrap.wrap(clip(str(p.get('explanation', '')), 76), 38)) + '"}')
+ax.text(51.6, TOP - 4.0, js, fontsize=4.7, linespacing=1.12, **MONO)
+arrow(79.6, 59.8, 83.2, 59.8, col=BLUE)
+ax.text(81.4, 61.0, 'Chest\nImaGenome', ha='center', va='bottom', fontsize=4.8, color=BLUE)
+l1, r1 = xray(90.2, 60.6, 10.2, boxes=named)
+ax.text(90.2, 53.3, 'names → boxes (image space)', ha='center', va='bottom', fontsize=4.9, color=INK2)
+
+# ---- (c2) visual explanation from the same model
+card(50.6, 36.0, 48.8, 15.2, ORANGE_T, ORANGE, '(c2) Visual: attribution map', tc=ORANGE)
+ax.text(51.6, 46.0, r'input $\times$ gradient of the same answer score', fontsize=6.3, color=INK, va='top')
+ax.text(51.6, 42.4, r'$s=\log P(\mathrm{yes})-\log P(\mathrm{no})$', fontsize=6.3, color=INK, va='top')
+ax.text(51.6, 38.9, 'attention rollout rejected: fails sanity checks', fontsize=5.4, color=INK2, va='top')
+xray(90.2, 42.2, 10.2, heat=True)
+
+# ---- connector: both explanations feed the three questions
+ax.plot([17.0, 83.5], [33.4, 33.4], color=MUTED, lw=1.1)
+ax.plot([75.0, 75.0], [36.0, 33.4], color=MUTED, lw=1.1)
+for xc in (17.0, 50.0, 83.5): arrow(xc, 33.4, xc, 31.6)
+ax.text(1.0, 34.75, 'Developed on train+val; confirmed once on held-out test', fontsize=5.2, color=INK2, va='center')
+
+# ---- (d) research questions
+RH = 30.6; RW = 32.2
+card(0.6, 0.6, RW, RH, AQUA_T, AQUA, 'RQ1  Do the two explanations agree?', tc='#127a55', fs=7.2)
+xray(8.6, 17.0, 17.0, heat=True, boxes=named)
+ax.text(16.8, 26.0, 'share of attribution\ninside the named\nregions, vs. chance\nand vs. another\nquestion\'s map', fontsize=5.9, color=INK, va='top')
+ax.text(1.6, 5.6, f'this X-ray: {100 * share:.0f}% of the attribution lies in\nnamed regions covering {100 * area:.0f}% of the image', fontsize=5.6, color='#127a55', va='center')
+
+X2 = 0.6 + RW + 1.1
+card(X2, 0.6, RW, RH, VIOLET_T, VIOLET, 'RQ2  Is the evidence causal?', tc=VIOLET, fs=7.2)
+ax.text(X2 + 1.0, 26.6, 'occlude regions, measure support removed', fontsize=5.6, color=INK2, va='top')
+xray(X2 + 5.8, 15.6, 11.0, im=img_named, dashed=named); ax.text(X2 + 5.8, 8.4, 'named\nhidden', ha='center', va='top', fontsize=5.4, color=INK2)
+xray(X2 + 15.6, 15.6, 11.0, im=img_rand, rand=rand_norm); ax.text(X2 + 15.6, 8.4, 'random box\nhidden', ha='center', va='top', fontsize=5.4, color=INK2)
 top = max(max(vals), 1e-6)
-for i, (v, col) in enumerate(zip(vals, (BLUE, ORANGE, '#a3a29c', '#d3d2cc'))):
-    ax.add_patch(Rectangle((76.0 + i * 2.4, 18.0), 1.8, max(0.15, 5.2 * max(v, 0) / top), fc=col, ec='none'))
-ax.text(75.6, 24.6, 'support\nremoved', fontsize=6.2, color=INK2)
-ax.text(87.6, 26.0, 'faithful = named\nregions beat all 3\nrandom boxes;\nis it higher when\nthey agree?', fontsize=6.6, color=INK, va='top')
-card(56.5, 1.0, 42.7, 13.0, '#fff6e0', YELLOW, 'RQ3  Does low agreement flag wrong answers?', tc='#8a5e00')
-X0, Y0, SW, SH = 60.0, 2.6, 9.0, 8.0                          # real ROC curves of this model on this split
+for i, (v, col, lab) in enumerate(zip(vals, (BLUE, ORANGE, '#a3a29c', '#d3d2cc'), ('named', 'attr.', 'rand.', 'anat.'))):
+    ax.add_patch(Rectangle((X2 + 22.4 + i * 2.5, 10.2), 1.9, max(0.2, 11.0 * max(v, 0) / top), fc=col, ec='none'))
+    ax.text(X2 + 23.35 + i * 2.5, 9.6, lab, rotation=90, ha='center', va='top', fontsize=4.4, color=INK2)
+ax.text(X2 + 1.0, 3.6, 'faithful = named regions beat all 3 random boxes', fontsize=5.5, color=INK, va='center')
+
+X3 = X2 + RW + 1.1
+card(X3, 0.6, RW, RH, '#fff6e0', YELLOW, 'RQ3  Does low agreement flag errors?', tc='#8a5e00', fs=7.2)
+X0, Y0, SW, SH = X3 + 1.8, 7.0, 14.0, 17.0                      # real ROC curves of this model on this split
 ax.add_patch(Rectangle((X0, Y0), SW, SH, fill=False, ec='#d3d2cc', lw=0.6))
-ax.plot([X0, X0 + SW], [Y0, Y0 + SH], color=MUTED, lw=1, ls=(0, (3, 2)))
-for (f, t, _), col in ((roc_agree, BLUE), (roc_conf, ORANGE)): ax.plot(X0 + SW * f, Y0 + SH * t, color=col, lw=1.6, drawstyle='steps-post')
-ax.text(71.5, 10.6, 'AUROC for wrong "yes" answers (no labels\nneeded at use time), ' + {'medgemma': 'MedGemma-1.5', 'medgemma4b': 'MedGemma-1', 'qwen3vl8b': 'Qwen3-VL-8B', 'nexus': 'NEXUS'}[name] + f', {C.SPLIT}:', fontsize=6.6, color=INK, va='top')
-ax.text(71.5, 6.0, f'low agreement  {roc_agree[2]:.2f}', fontsize=6.9, color=BLUE, fontweight='bold', va='top')
-ax.text(71.5, 3.9, f'low confidence {roc_conf[2]:.2f}', fontsize=6.9, color=ORANGE, fontweight='bold', va='top')
-ax.text(56.5, 44.2, 'Developed on train+val; confirmed once on held-out test', fontsize=7, color=INK2)
+ax.plot([X0, X0 + SW], [Y0, Y0 + SH], color=MUTED, lw=0.9, ls=(0, (3, 2)))
+for (f, t, _), col in ((roc_agree, BLUE), (roc_conf, ORANGE)): ax.plot(X0 + SW * f, Y0 + SH * t, color=col, lw=1.4, drawstyle='steps-post')
+ax.text(X0 + SW / 2, 5.6, 'false-positive rate', ha='center', va='top', fontsize=4.8, color=INK2)
+mlabel = {'medgemma': 'MedGemma-1.5', 'medgemma4b': 'MedGemma-1', 'qwen3vl8b': 'Qwen3-VL-8B', 'nexus': 'NEXUS'}[name]
+ax.text(X3 + 17.4, 25.6, f'AUROC for wrong\n"yes" answers,\n{mlabel}, {C.SPLIT}:', fontsize=5.9, color=INK, va='top')
+ax.text(X3 + 17.4, 15.4, f'low agreement\n{roc_agree[2]:.2f}', fontsize=6.3, color=BLUE, fontweight='bold', va='top')
+ax.text(X3 + 17.4, 9.6, f'low confidence\n{roc_conf[2]:.2f}', fontsize=6.3, color=ORANGE, fontweight='bold', va='top')
+ax.text(X3 + 1.0, 3.0, 'no labels needed at use time', fontsize=5.4, color=INK2, va='center')
 
 out = Path(a.out); out.mkdir(parents=True, exist_ok=True); tag = '_layoutcheck' if a.blank else ''
-fig.savefig(out/f'fig1_overview_real{tag}.pdf', bbox_inches='tight'); fig.savefig(out/f'fig1_overview_real{tag}.png', dpi=220, bbox_inches='tight')
-print('written to', out, f'| RQ1 share {share:.2f} area {area:.2f} | RQ3 AUROC {roc_agree[2]:.2f} / {roc_conf[2]:.2f} | bars (named, attribution box, random median, other anatomy median):', [round(v, 2) for v in vals])
+fig.savefig(out/f'fig1_overview_real{tag}.pdf', bbox_inches='tight', pad_inches=0.02); fig.savefig(out/f'fig1_overview_real{tag}.png', dpi=220, bbox_inches='tight', pad_inches=0.02)
+print('written to', out) if a.blank else print('written to', out, f'| RQ1 share {share:.2f} area {area:.2f} | RQ3 AUROC {roc_agree[2]:.2f} / {roc_conf[2]:.2f} | bars (named, attribution box, random median, other anatomy median):', [round(v, 2) for v in vals])
