@@ -174,7 +174,7 @@
   <h2>Future work</h2>
   <p class="kicker">Where the conclusions should be tested next</p>
   <ol class="steps">
-    <li><b>More attribution methods.</b> “Words beat gradients” is shown for input × gradient only. Integrated gradients and concept-level causal attribution (MedFocus) may narrow the gap.</li>
+    <li><b>More attribution methods.</b> “Words beat gradients” is shown for input × gradient only. Next: integrated gradients (no saturation when the model is confident), SmoothGrad (less noise) and Grad-CAM (the usual choice in medical imaging), each after the same sanity checks. <i>With care:</i> perturbation maps (occlusion sensitivity, RISE, SHAP) and concept-level causal attribution (MedFocus) are built by hiding image parts, like our causal test, so they would partly win by construction; they fit better as an independent estimate of the causal evidence. Transformer relevance propagation (LRP) should pass the sanity checks first, since attention-based maps failed them.</li>
     <li><b>More errors for RQ3.</b> The test split has only 12–21 wrong “yes” answers per model. Larger evaluation sets, more findings or other datasets would give the error-detection analysis more statistical power.</li>
     <li><b>Realistic counterfactuals.</b> Gray patches take images off their natural distribution. Repeating RQ2 on a subset with RadEdit inpainting, as used by MedFocus, would strengthen the causal test.</li>
     <li><b>Free-text rationales.</b> Extending the text explanation from a closed region list to free text, with a validated text-to-region extractor, would test the explanations clinicians actually read.</li>
