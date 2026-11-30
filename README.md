@@ -124,7 +124,9 @@ scripts/figures/     paper figures
 scripts/development/ attribution sanity checks and the occlusion-size check, kept for provenance;
                      they read development-pilot outputs that are not part of this pipeline
 protocol/            decision log and frozen test protocol
-results/             aggregate results for both splits (no per-question data)
+results/             aggregate results for both splits (no per-question data): rq1_summary.json,
+                     rq23_summary.json and attribution_summary.json (written by attr_full.py; includes
+                     the outer-cell share of attribution cited in Section 4.3)
 docs/                project website (GitHub Pages)
 ```
 
