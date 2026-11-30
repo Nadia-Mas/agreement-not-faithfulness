@@ -19,7 +19,8 @@ regions that support it, and **visually**, through an attribution map. This repo
 Main findings (4 open VLMs, 1,622 MS-CXR questions, held-out test split):
 
 - The regions a model **names** are causally used: hiding them removes more support for the answer than a
-  same-size random box on **67–86%** of questions. The box favoured by input×gradient does so on **50–66%**.
+  same-size random box on **67–86%** of questions. The box favoured by input×gradient does so on **50–66%**;
+  the words are the better guide for three of four models (for NEXUS the two are about equal).
 - Text and attribution agree above a matched baseline, but strongly only for MedGemma-1.5; **30–47%** of
   agreeing cases are not faithful.
 - Low agreement does **not** flag wrong answers (AUROC 0.42–0.55); the model's own confidence does better
