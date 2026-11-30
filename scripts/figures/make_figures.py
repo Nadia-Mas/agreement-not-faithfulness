@@ -7,7 +7,7 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from matplotlib.patches import Patch
+from matplotlib.patches import Patch, Rectangle
 from matplotlib.lines import Line2D
 
 import sys; sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "afn")); import paths
@@ -32,15 +32,20 @@ g = lambda s, m, k: D[s][f'{m}__{k}']
 fig, ax = plt.subplots(figsize=(4.6, 3.6))
 meth = [('rollout', 'Attention rollout', ORANGE), ('gradroll', 'Gradient-weighted rollout', AQUA), ('ixg_pos', r'Input $\times$ gradient', BLUE)]
 marks = {'medgemma': 'o', 'medgemma4b': 's', 'qwen3vl8b': 'D', 'nexus': '^', 'medvlmr1': 'v'}
-ax.axhspan(-0.4, 0.5, xmin=0, xmax=(0.7 + 0.4) / 1.5, color='#eef6ff', zorder=0)
-ax.text(-0.36, 0.42, 'depends on question\nand on model weights', color=BLUE, fontsize=8, va='top')
+ax.add_patch(Rectangle((-0.2, -0.2), 0.9, 0.7, color='#eef6ff', zorder=0, lw=0))  # illustration only
+seen = {}
+ax.text(-0.16, 0.42, 'depends on question\nand on model weights', color=BLUE, fontsize=8, va='top')
 for k, lab, col in meth:
     for m, mk in marks.items():
         f = O/'attribution_pilot'/f'{m}_summary.json'  # development sanity checks; shipped in results/development
         f = f if f.exists() else Path(__file__).resolve().parents[2]/'results/development/attribution_pilot'/f.name
         a = json.load(open(f))[k]
-        ax.scatter(a['same_img_diff_question'][1], a['randomized_weights'][1], s=48, marker=mk, color=col, edgecolor='white', linewidth=1.2, zorder=3)
-ax.set_xlim(-0.4, 1.1); ax.set_ylim(-0.4, 1.1)
+        xy = (a['same_img_diff_question'][1], a['randomized_weights'][1])
+        if (k, xy) in seen:   # identical medians: ring the hidden earlier marker so both models stay visible at their exact values
+            ax.scatter(*xy, s=150, marker=seen[(k, xy)], facecolors='none', edgecolors=col, linewidth=1.3, zorder=4)
+        ax.scatter(*xy, s=48, marker=mk, color=col, edgecolor='white', linewidth=1.2, zorder=3)
+        seen.setdefault((k, xy), mk)
+ax.set_xlim(-0.2, 1.1); ax.set_ylim(-0.2, 1.1)
 ax.set_xlabel('Map similarity when the question changes\n(rank corr., median; lower = question-specific)')
 ax.set_ylabel('Map similarity after weight randomization\n(rank corr., median; lower = model-dependent)')
 h1 = [Patch(color=c, label=l) for _, l, c in meth]
